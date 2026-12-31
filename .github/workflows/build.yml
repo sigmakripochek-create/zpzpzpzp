@@ -1,0 +1,39 @@
+name: Build Cosmetics-2.0.jar
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Unpack ZIP automatically
+        run: |
+          for z in *.zip; do
+            if unzip -l "$z" | grep -q "pom.xml"; then
+              echo "Распаковываю проект из: $z"
+              unzip -o "$z" -d build_src
+              break
+            fi
+          done
+          ls -la build_src
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '25'
+
+      - name: Build Cosmetics-2.0.jar
+        working-directory: build_src
+        run: mvn -B package -DskipTests
+
+      - name: Upload Cosmetics-2.0.jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cosmetics-2.0-jar
+          path: build_src/target/Cosmetics-2.0.jar
